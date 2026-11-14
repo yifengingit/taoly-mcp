@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>六十甲子纳音速查 · 纳音五行与旬空一览</title>
+<meta name="description" content="六十甲子纳音速查表：每个干支组合的纳音五行、所属旬、旬空与一句释义，网格卡片点击展开，支持搜索与五行筛选。">
+<style>
+  :root{
+    --bg:#fbf8f3; --card:#fffefb; --ink:#2a2320; --muted:#796f65; --line:#e8dfd2;
+    --red:#a63a28; --gold:#b08734; --gold-soft:#f8efd9;
+    --j:#a8823c; --m:#4a7c59; --s:#3b6ea5; --h:#b2432f; --t:#8a6a45;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:16px; line-height:1.65;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:0 16px}
+  header{padding:36px 0 12px; text-align:center}
+  h1{
+    margin:0 0 10px; font-size:clamp(24px,6vw,34px); letter-spacing:.1em; font-weight:700;
+    font-family:"Songti SC","SimSun",Georgia,serif;
+  }
+  .lead{margin:0 auto; color:var(--muted); font-size:14.5px; max-width:40em}
+  .seal{display:inline-block; font-size:12px; letter-spacing:.3em; color:var(--red); border:1px solid rgba(166,58,40,.35); padding:3px 10px 3px 12px; border-radius:4px; margin-bottom:14px}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 0 10px}
+  .search{position:relative; flex:1 1 240px}
+  .search input{
+    width:100%; padding:11px 14px 11px 38px; font-size:15px; color:var(--ink); background:var(--card);
+    border:1px solid var(--line); border-radius:10px; outline:none; font-family:inherit;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .search input:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(176,135,52,.13)}
+  .search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#b9ac99}
+  .filters{display:flex; gap:6px; flex-wrap:wrap}
+  .filters button{
+    font-family:inherit; font-size:13px; padding:7px 13px; border-radius:8px; cursor:pointer;
+    border:1px solid var(--line); background:var(--card); color:var(--muted); transition:all .15s;
+  }
+  .filters button:hover{border-color:#d6c7ae}
+  .filters button[aria-pressed="true"]{background:#2a2320; color:#fff; border-color:#2a2320}
+
+  .bar{display:flex; justify-content:space-between; gap:10px; font-size:12.5px; color:#9a8f83; padding:2px 2px 12px}
+
+  .grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; align-items:start; padding-bottom:8px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:820px){.grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px}}
+
+  .cell{
+    display:block; width:100%; text-align:left; font-family:inherit; cursor:pointer;
+    background:var(--card); border:1px solid var(--line); border-radius:11px; padding:11px 12px;
+    color:inherit; transition:border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .cell:hover{border-color:#d8c9b0; box-shadow:0 4px 12px rgba(90,70,40,.06)}
+  .cell:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .cell .top{display:flex; align-items:baseline; justify-content:space-between; gap:6px}
+  .cell .gz{font-family:"Songti SC","SimSun",Georgia,serif; font-size:21px; letter-spacing:.1em; font-weight:700; line-height:1.3}
+  .cell .no{font-family:var(--mono); font-size:10.5px; color:#c0b3a0}
+  .cell .ny{margin-top:3px; font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px}
+  .dot{width:7px; height:7px; border-radius:50%; flex:0 0 auto}
+  .e-金{--c:var(--j)} .e-木{--c:var(--m)} .e-水{--c:var(--s)} .e-火{--c:var(--h)} .e-土{--c:var(--t)}
+  .dot{background:var(--c)}
+  .cell .ny b{color:var(--c); font-weight:600}
+  .cell.open{border-color:var(--gold); box-shadow:0 6px 18px rgba(176,135,52,.13)}
+  .detail{display:none; margin-top:10px; border-top:1px dashed var(--line); padding-top:9px}
+  .cell.open .detail{display:block}
+  .detail dl{display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0 0 8px; font-size:12.5px}
+  .detail dt{color:#a2958a}
+  .detail dd{margin:0; color:#3b332c}
+  .detail dd.mono{font-family:var(--mono)}
+  .detail p{margin:0; font-size:12.5px; line-height:1.75; color:#5b524a}
+  .caret{float:right; color:#c3b5a2; font-size:11px; margin-left:4px}
+
+  .empty{grid-column:1/-1; text-align:center; color:var(--muted); padding:44px 10px; font-size:14px}
+
+  .legend{margin:20px 0 0; background:var(--gold-soft); border:1px solid #efe0c0; border-radius:12px; padding:14px 16px; font-size:13px; color:#6b5628; line-height:1.8}
+  .legend b{color:#543f14}
+
+  footer{margin-top:26px; border-top:1px solid var(--line); padding:24px 16px 40px; text-align:center; font-size:13px; color:var(--muted)}
+  footer a{color:var(--red); text-decoration:none; border-bottom:1px solid rgba(166,58,40,.3)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="seal">六十甲子</span>
+    <h1>纳音五行速查</h1>
+    <p class="lead">六十个干支组合，两两一对共用纳音：海中金、炉中火、大林木…… 点开卡片查看纳音五行、所属旬、旬空与一句释义。</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="搜干支、纳音或五行，如 甲子 / 海中金" aria-label="搜索六十甲子">
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div class="bar"><span id="count"></span><span>点卡片展开 · 再点收起</span></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="legend">
+    <b>纳音</b>是干支组合所配的五行之名，六十甲子每两个一组，共三十纳音。古法以纳音论年命、辨气质，现代命理多作参考。<br>
+    <b>旬</b>指六十甲子以「甲」为首的六组，每组十干支配一旬；<b>旬空</b>即该旬中轮空的两个地支（如甲子旬空戌亥）。
+  </div>
+</div>
+
+<footer>
+  由 <a href="https://lifeklines.com" target="_blank" rel="noopener">人生K线</a> 制作
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var DATA = [
+    {g:"甲子",no:"01",ny:"海中金",e:"金",x:"甲子旬",k:"戌亥",d:"金沉海底，藏而不露；宜待时而动，忌锋芒早露。"},
+    {g:"乙丑",no:"02",ny:"海中金",e:"金",x:"甲子旬",k:"戌亥",d:"金沉海底，藏而不露；宜待时而动，忌锋芒早露。"},
+    {g:"丙寅",no:"03",ny:"炉中火",e:"火",x:"甲子旬",k:"戌亥",d:"炉火得薪，热气内聚；主热忱有度，能成器用。"},
+    {g:"丁卯",no:"04",ny:"炉中火",e:"火",x:"甲子旬",k:"戌亥",d:"炉火得薪，热气内聚；主热忱有度，能成器用。"},
+    {g:"戊辰",no:"05",ny:"大林木",e:"木",x:"甲子旬",k:"戌亥",d:"枝干成林，荫蔽一方；主根基厚实，多得人助。"},
+    {g:"己巳",no:"06",ny:"大林木",e:"木",x:"甲子旬",k:"戌亥",d:"枝干成林，荫蔽一方；主根基厚实，多得人助。"},
+    {g:"庚午",no:"07",ny:"路旁土",e:"土",x:"甲子旬",k:"戌亥",d:"大路之土，任人往来；主承载辛劳，成人之美。"},
+    {g:"辛未",no:"08",ny:"路旁土",e:"土",x:"甲子旬",k:"戌亥",d:"大路之土，任人往来；主承载辛劳，成人之美。"},
+    {g:"壬申",no:"09",ny:"剑锋金",e:"金",x:"甲子旬",k:"戌亥",d:"百炼成锋，锐气外显；主刚决果断，宜有所制。"},
+    {g:"癸酉",no:"10",ny:"剑锋金",e:"金",x:"甲子旬",k:"戌亥",d:"百炼成锋，锐气外显；主刚决果断，宜有所制。"},
+    {g:"甲戌",no:"11",ny:"山头火",e:"火",x:"甲戌旬",k:"申酉",d:"山巅之火，远望可见；主声名外扬，来去俱快。"},
+    {g:"乙亥",no:"12",ny:"山头火",e:"火",x:"甲戌旬",k:"申酉",d:"山巅之火，远望可见；主声名外扬，来去俱快。"},
+    {g:"丙子",no:"13",ny:"涧下水",e:"水",x:"甲戌旬",k:"申酉",d:"山涧细流，清而不竭；主灵秀内敛，绵长有恒。"},
+    {g:"丁丑",no:"14",ny:"涧下水",e:"水",x:"甲戌旬",k:"申酉",d:"山涧细流，清而不竭；主灵秀内敛，绵长有恒。"},
+    {g:"戊寅",no:"15",ny:"城头土",e:"土",x:"甲戌旬",k:"申酉",d:"城墙之土，堆筑成形；主守御稳固，重规矩。"},
+    {g:"己卯",no:"16",ny:"城头土",e:"土",x:"甲戌旬",k:"申酉",d:"城墙之土，堆筑成形；主守御稳固，重规矩。"},
+    {g:"庚辰",no:"17",ny:"白蜡金",e:"金",x:"甲戌旬",k:"申酉",d:"初成之金，质柔待锻；主潜质未发，须经磨砺。"},
+    {g:"辛巳",no:"18",ny:"白蜡金",e:"金",x:"甲戌旬",k:"申酉",d:"初成之金，质柔待锻；主潜质未发，须经磨砺。"},
+    {g:"壬午",no:"19",ny:"杨柳木",e:"木",x:"甲戌旬",k:"申酉",d:"临风之柳，柔而不折；主随和善变，宜有定力。"},
+    {g:"癸未",no:"20",ny:"杨柳木",e:"木",x:"甲戌旬",k:"申酉",d:"临风之柳，柔而不折；主随和善变，宜有定力。"},
+    {g:"甲申",no:"21",ny:"泉中水",e:"水",x:"甲申旬",k:"午未",d:"地涌清泉，源源不绝；主思路灵活，财源渐聚。"},
+    {g:"乙酉",no:"22",ny:"泉中水",e:"水",x:"甲申旬",k:"午未",d:"地涌清泉，源源不绝；主思路灵活，财源渐聚。"},
+    {g:"丙戌",no:"23",ny:"屋上土",e:"土",x:"甲申旬",k:"午未",d:"覆瓦之土，遮风挡雨；主庇护家宅，安守本分。"},
+    {g:"丁亥",no:"24",ny:"屋上土",e:"土",x:"甲申旬",k:"午未",d:"覆瓦之土，遮风挡雨；主庇护家宅，安守本分。"},
+    {g:"戊子",no:"25",ny:"霹雳火",e:"火",x:"甲申旬",k:"午未",d:"雷电之火，骤起骤止；主性急有爆发力，宜养气。"},
+    {g:"己丑",no:"26",ny:"霹雳火",e:"火",x:"甲申旬",k:"午未",d:"雷电之火，骤起骤止；主性急有爆发力，宜养气。"},
+    {g:"庚寅",no:"27",ny:"松柏木",e:"木",x:"甲申旬",k:"午未",d:"岁寒不凋，根深耐老；主坚忍长久，晚成之象。"},
+    {g:"辛卯",no:"28",ny:"松柏木",e:"木",x:"甲申旬",k:"午未",d:"岁寒不凋，根深耐老；主坚忍长久，晚成之象。"},
+    {g:"壬辰",no:"29",ny:"长流水",e:"水",x:"甲申旬",k:"午未",d:"江河长流，行而不滞；主志向高远，宜于远行。"},
+    {g:"癸巳",no:"30",ny:"长流水",e:"水",x:"甲申旬",k:"午未",d:"江河长流，行而不滞；主志向高远，宜于远行。"},
+    {g:"甲午",no:"31",ny:"沙中金",e:"金",x:"甲午旬",k:"辰巳",d:"金混沙中，淘洗方见；主大器晚成，需经历练。"},
+    {g:"乙未",no:"32",ny:"沙中金",e:"金",x:"甲午旬",k:"辰巳",d:"金混沙中，淘洗方见；主大器晚成，需经历练。"},
+    {g:"丙申",no:"33",ny:"山下火",e:"火",x:"甲午旬",k:"辰巳",d:"山麓之火，明而不烈；主温厚有光，宜于守成。"},
+    {g:"丁酉",no:"34",ny:"山下火",e:"火",x:"甲午旬",k:"辰巳",d:"山麓之火，明而不烈；主温厚有光，宜于守成。"},
+    {g:"戊戌",no:"35",ny:"平地木",e:"木",x:"甲午旬",k:"辰巳",d:"平原之木，易长易伐；主平顺近人，宜早自立。"},
+    {g:"己亥",no:"36",ny:"平地木",e:"木",x:"甲午旬",k:"辰巳",d:"平原之木，易长易伐；主平顺近人，宜早自立。"},
+    {g:"庚子",no:"37",ny:"壁上土",e:"土",x:"甲午旬",k:"辰巳",d:"墙垣之土，附物而成；主依附成事，重根基。"},
+    {g:"辛丑",no:"38",ny:"壁上土",e:"土",x:"甲午旬",k:"辰巳",d:"墙垣之土，附物而成；主依附成事，重根基。"},
+    {g:"壬寅",no:"39",ny:"金箔金",e:"金",x:"甲午旬",k:"辰巳",d:"打箔成金，薄而华美；主外表光鲜，宜务实。"},
+    {g:"癸卯",no:"40",ny:"金箔金",e:"金",x:"甲午旬",k:"辰巳",d:"打箔成金，薄而华美；主外表光鲜，宜务实。"},
+    {g:"甲辰",no:"41",ny:"佛灯火",e:"火",x:"甲辰旬",k:"寅卯",d:"灯照暗室，幽微不灭；主慧心照人，宜守静。"},
+    {g:"乙巳",no:"42",ny:"佛灯火",e:"火",x:"甲辰旬",k:"寅卯",d:"灯照暗室，幽微不灭；主慧心照人，宜守静。"},
+    {g:"丙午",no:"43",ny:"天河水",e:"水",x:"甲辰旬",k:"寅卯",d:"银汉之水，高远难汲；主心气高，志在远方。"},
+    {g:"丁未",no:"44",ny:"天河水",e:"水",x:"甲辰旬",k:"寅卯",d:"银汉之水，高远难汲；主心气高，志在远方。"},
+    {g:"戊申",no:"45",ny:"大驿土",e:"土",x:"甲辰旬",k:"寅卯",d:"通衢之土，四通八达；主交游广阔，宜行商。"},
+    {g:"己酉",no:"46",ny:"大驿土",e:"土",x:"甲辰旬",k:"寅卯",d:"通衢之土，四通八达；主交游广阔，宜行商。"},
+    {g:"庚戌",no:"47",ny:"钗钏金",e:"金",x:"甲辰旬",k:"寅卯",d:"钗环之金，精巧近身；主细腻重情，宜惜身。"},
+    {g:"辛亥",no:"48",ny:"钗钏金",e:"金",x:"甲辰旬",k:"寅卯",d:"钗环之金，精巧近身；主细腻重情，宜惜身。"},
+    {g:"壬子",no:"49",ny:"桑柘木",e:"木",x:"甲辰旬",k:"寅卯",d:"桑柘养蚕，实用之木；主勤勉有获，宜务实业。"},
+    {g:"癸丑",no:"50",ny:"桑柘木",e:"木",x:"甲辰旬",k:"寅卯",d:"桑柘养蚕，实用之木；主勤勉有获，宜务实业。"},
+    {g:"甲寅",no:"51",ny:"大溪水",e:"水",x:"甲寅旬",k:"子丑",d:"溪涧奔流，曲折向前；主灵活多变，遇阻能转。"},
+    {g:"乙卯",no:"52",ny:"大溪水",e:"水",x:"甲寅旬",k:"子丑",d:"溪涧奔流，曲折向前；主灵活多变，遇阻能转。"},
+    {g:"丙辰",no:"53",ny:"沙中土",e:"土",x:"甲寅旬",k:"子丑",d:"沙碛之土，松散难聚；主须借势，宜固根本。"},
+    {g:"丁巳",no:"54",ny:"沙中土",e:"土",x:"甲寅旬",k:"子丑",d:"沙碛之土，松散难聚；主须借势，宜固根本。"},
+    {g:"戊午",no:"55",ny:"天上火",e:"火",x:"甲寅旬",k:"子丑",d:"日轮之火，普照无私；主光明磊落，气度宏大。"},
+    {g:"己未",no:"56",ny:"天上火",e:"火",x:"甲寅旬",k:"子丑",d:"日轮之火，普照无私；主光明磊落，气度宏大。"},
+    {g:"庚申",no:"57",ny:"石榴木",e:"木",x:"甲寅旬",k:"子丑",d:"榴木多子，花红果实；主繁盛多产，宜知节制。"},
+    {g:"辛酉",no:"58",ny:"石榴木",e:"木",x:"甲寅旬",k:"子丑",d:"榴木多子，花红果实；主繁盛多产，宜知节制。"},
+    {g:"壬戌",no:"59",ny:"大海水",e:"水",x:"甲寅旬",k:"子丑",d:"汪洋无际，容纳百川；主量大福厚，宜有堤防。"},
+    {g:"癸亥",no:"60",ny:"大海水",e:"水",x:"甲寅旬",k:"子丑",d:"汪洋无际，容纳百川；主量大福厚，宜有堤防。"},
+  ];
+
+  var gridEl = document.getElementById("grid");
+  var qEl = document.getElementById("q");
+  var filterEl = document.getElementById("filters");
+  var countEl = document.getElementById("count");
+  var ELEMENTS = ["全部","金","木","水","火","土"];
+  var state = {q:"", e:"全部", open:{}};
+
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];
+    });
+  }
+
+  function buildFilters(){
+    var html = "";
+    ELEMENTS.forEach(function(e){
+      html += '<button type="button" data-e="' + e + '" aria-pressed="' + (state.e === e) + '">' +
+              (e === "全部" ? "全部" : e) + "</button>";
+    });
+    filterEl.innerHTML = html;
+  }
+
+  function render(){
+    var q = state.q.trim().toLowerCase();
+    var list = DATA.filter(function(d){
+      if(state.e !== "全部" && d.e !== state.e) return false;
+      if(!q) return true;
+      return (d.g + d.ny + d.e + d.x + d.d).toLowerCase().indexOf(q) !== -1;
+    });
+
+    countEl.textContent = "显示 " + list.length + " / 60 组";
+
+    if(!list.length){
+      gridEl.innerHTML = '<div class="empty">没有匹配的干支，换个关键词试试</div>';
+      return;
+    }
+
+    var html = "";
+    list.forEach(function(d){
+      var open = !!state.open[d.g];
+      html += '<div class="cell e-' + d.e + (open ? " open" : "") + '" data-g="' + d.g +
+              '" role="button" tabindex="0" aria-expanded="' + open + '">' +
+        '<div class="top"><span class="gz">' + d.g + '</span><span class="no">' + d.no +
+        '<span class="caret">' + (open ? "▲" : "▼") + "</span></span></div>" +
+        '<div class="ny"><span class="dot"></span><b>' + d.ny + "</b> · " + d.e + "</div>" +
+        '<div class="detail">' +
+          "<dl>" +
+            "<dt>纳音</dt><dd>" + d.ny + "（" + d.e + "）</dd>" +
+            "<dt>所属旬</dt><dd>" + d.x + "</dd>" +
+            "<dt>旬空</dt><dd class='mono'>" + d.k + "</dd>" +
+            "<dt>序位</dt><dd class='mono'>第 " + d.no + " 位</dd>" +
+          "</dl>" +
+          "<p>" + esc(d.d) + "</p>" +
+        "</div></div>";
+    });
+    gridEl.innerHTML = html;
+  }
+
+  function toggle(g){
+    if(state.open[g]) delete state.open[g];
+    else state.open[g] = true;
+    render();
+    var again = gridEl.querySelector('.cell[data-g="' + g + '"]');
+    if(again){ again.focus({preventScroll:true}); }
+  }
+
+  gridEl.addEventListener("click", function(e){
+    var cell = e.target.closest(".cell");
+    if(!cell) return;
+    toggle(cell.getAttribute("data-g"));
+  });
+
+  gridEl.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var cell = e.target.closest(".cell");
+    if(!cell) return;
+    e.preventDefault();
+    toggle(cell.getAttribute("data-g"));
+  });
+
+  filterEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-e]");
+    if(!btn) return;
+    state.e = btn.getAttribute("data-e");
+    buildFilters();
+    render();
+  });
+
+  var t = null;
+  qEl.addEventListener("input", function(){
+    clearTimeout(t);
+    t = setTimeout(function(){ state.q = qEl.value; render(); }, 60);
+  });
+
+  buildFilters();
+  render();
+})();
+</script>
+</body>
+</html>

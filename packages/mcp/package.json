@@ -1,0 +1,40 @@
+{
+  "name": "@taoly/mcp",
+  "version": "0.1.0",
+  "description": "八字排盘 MCP 服务：让 Claude 等 AI 助手调用 bazi_chart 排出准确的命盘。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yifengingit/taoly-mcp.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/yifengingit/taoly-mcp#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "bazi",
+    "八字",
+    "排盘"
+  ],
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "taoly-mcp": "dist/cli.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@taoly/bazi": "0.1.0",
+    "@taoly/calendar": "0.1.0",
+    "zod": "4.6.7"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

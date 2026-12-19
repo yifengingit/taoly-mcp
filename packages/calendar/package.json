@@ -1,0 +1,34 @@
+{
+  "name": "@taoly/calendar",
+  "version": "0.1.0",
+  "description": "公历出生时间换成排盘用的时刻：真太阳时（经度 + 均时差）、中国大陆 1986–1991 夏令时、日本 1948–1951 夏令时。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yifengingit/taoly-mcp.git",
+    "directory": "packages/calendar"
+  },
+  "homepage": "https://github.com/yifengingit/taoly-mcp#readme",
+  "keywords": [
+    "bazi",
+    "八字",
+    "真太阳时",
+    "solar time",
+    "calendar"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "lunar-typescript": "1.8.6"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

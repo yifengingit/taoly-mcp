@@ -1,0 +1,19 @@
+{
+  "name": "taoly-monorepo",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "packages/calendar",
+    "packages/bazi",
+    "packages/mcp"
+  ],
+  "scripts": {
+    "build": "tsc -b packages/mcp",
+    "clean": "tsc -b packages/mcp --clean",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

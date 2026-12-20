@@ -1,0 +1,35 @@
+{
+  "name": "@taoly/hehun",
+  "version": "0.2.0",
+  "description": "八字合婚：命卦（东西四命）、神峰法的夫星子星与比劫食伤、五行互补，只列事实和古籍出处，不打分。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yifengingit/taoly-mcp.git",
+    "directory": "packages/hehun"
+  },
+  "homepage": "https://github.com/yifengingit/taoly-mcp#readme",
+  "keywords": [
+    "hehun",
+    "合婚",
+    "八字合婚",
+    "命卦",
+    "八字"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@taoly/bazi": "0.2.0",
+    "@taoly/calendar": "0.2.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

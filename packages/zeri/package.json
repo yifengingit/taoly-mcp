@@ -1,0 +1,34 @@
+{
+  "name": "@taoly/zeri",
+  "version": "0.2.0",
+  "description": "择日与黄历：每天的宜忌、建除、值神、冲煞；按事项在一段日期里挑日子，避开冲当事人生年的日子，每条规则带出处。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yifengingit/taoly-mcp.git",
+    "directory": "packages/zeri"
+  },
+  "homepage": "https://github.com/yifengingit/taoly-mcp#readme",
+  "keywords": [
+    "zeri",
+    "择日",
+    "黄历",
+    "吉日",
+    "宜忌"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "lunar-typescript": "1.8.6"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

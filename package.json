@@ -5,6 +5,9 @@
   "workspaces": [
     "packages/calendar",
     "packages/bazi",
+    "packages/ziwei",
+    "packages/zeri",
+    "packages/hehun",
     "packages/mcp"
   ],
   "scripts": {

@@ -1,7 +1,7 @@
 {
   "name": "@taoly/mcp",
-  "version": "0.1.0",
-  "description": "八字排盘 MCP 服务：让 Claude 等 AI 助手调用 bazi_chart 排出准确的命盘。",
+  "version": "0.2.0",
+  "description": "命理排盘 MCP 服务：让 Claude 等 AI 助手排八字、紫微斗数，做合婚、择日，结果带口径和出处。",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,6 +14,9 @@
     "model-context-protocol",
     "bazi",
     "八字",
+    "紫微斗数",
+    "合婚",
+    "择日",
     "排盘"
   ],
   "files": [
@@ -27,8 +30,11 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@taoly/bazi": "0.1.0",
-    "@taoly/calendar": "0.1.0",
+    "@taoly/bazi": "0.2.0",
+    "@taoly/calendar": "0.2.0",
+    "@taoly/hehun": "0.2.0",
+    "@taoly/zeri": "0.2.0",
+    "@taoly/ziwei": "0.2.0",
     "zod": "4.6.7"
   },
   "main": "dist/index.js",

@@ -24,15 +24,15 @@ export interface ZeriDay {
 
 /**
  * 一位当事人的出生时间，只用来定生年地支。生年按立春换年：
- * 出生在立春那天又不给时辰，或者正好是立春那个钟点又不给分钟，就分不清立春前后，两个地支都算上。
+ * 出生在立春那天又不给时辰，正好是立春那个钟点又不给分钟，或者正好生在立春那一分钟，就分不清立春前后，两个地支都算上。
  */
 export interface ZeriPerson { year: number; month: number; day: number; hour?: number; minute?: number }
 
 export interface PersonYear {
-  /** 生年地支。立春当天没给时辰时有两个。 */
+  /** 生年地支。分不清在立春前还是后时有两个，先前后后。 */
   zhi: string[];
   shengXiao: string[];
-  /** 时间给得不够细，分不清在立春前还是后。 */
+  /** 分不清在立春前还是后。 */
   aroundLiChun: boolean;
 }
 

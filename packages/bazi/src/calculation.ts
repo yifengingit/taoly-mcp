@@ -74,8 +74,10 @@ export interface Cast { term: EightChar; sun: EightChar; yearOffset: number }
 
 type Moment = { year: number; month: number; day: number; hour: number; minute?: number; second?: number };
 const eightCharAt = (t: Moment) => Solar.fromYmdHms(t.year, t.month, t.day, t.hour, t.minute ?? 0, t.second ?? 0).getLunar().getEightChar();
-export function castOf(time: Moment, termTime: Moment | undefined): Cast {
+/** `dayStartsAt: 'zi-hour'` turns the day pillar at 23:00; the hour pillar already reads the next day's stem then. */
+export function castOf(time: Moment, termTime: Moment | undefined, dayStartsAt: 'midnight' | 'zi-hour' = 'midnight'): Cast {
   const sun = eightCharAt(time);
+  if (dayStartsAt === 'zi-hour') sun.setSect(1);
   return termTime ? { sun, term: eightCharAt(termTime), yearOffset: time.year - termTime.year } : { sun, term: sun, yearOffset: 0 };
 }
 
@@ -116,8 +118,8 @@ function natalPillarsOf({ term, sun }: Cast, gender: BirthGender): [...ThreePill
   ];
 }
 
-export function threePillarsFromEightChar(ec: EightChar, gender: BirthGender): ThreePillars {
-  const [year, month, day] = natalPillarsOf({ term: ec, sun: ec, yearOffset: 0 }, gender);
+export function threePillarsOf(cast: Cast, gender: BirthGender): ThreePillars {
+  const [year, month, day] = natalPillarsOf(cast, gender);
   return [year, month, day];
 }
 

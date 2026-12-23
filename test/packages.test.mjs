@@ -23,9 +23,12 @@ test('moves the hour pillar to true solar time at the birthplace', () => {
   assert.deepEqual(pillarsOf(result), ['乙亥', '己卯', '庚子', '庚辰', '庚午', '丙戌', '庚辰']);
 });
 
-test('asks about summer time before casting a mainland birth in 1986-1991', () => {
+test('takes legal summer time off a mainland birth in 1986-1991, attaches the other chart and asks', () => {
   const birth = { gender: 'Male', year: 1990, month: 5, day: 15, hour: 10, minute: 30 };
-  assert.deepEqual(baziChart(birth), { status: 'needs-answer', question: 'dst', clock: 'summer' });
+  const reading = baziChart(birth);
+  assert.deepEqual(reading.chart, baziChart({ ...birth, dst: 'yes' }).chart);
+  assert.deepEqual(reading.alternatives.map(a => [a.why, a.askUser]), [[['no-summer-time'], 'dst']]);
+  assert.deepEqual(reading.alternatives[0].chart, baziChart({ ...birth, dst: 'no' }).chart);
   assert.deepEqual(pillarsOf(baziChart({ ...birth, dst: 'yes' })), ['庚午', '辛巳', '庚辰', '辛巳', '壬申', '癸未', '壬午']);
 });
 
@@ -71,12 +74,12 @@ test('zeri picks 宜 days that do not clash anyone, and cites 6tail for the tabl
   assert.deepEqual(zeriDay({ year: 2026, month: 12, day: 20 }).chong, { zhi: '戌', shengXiao: '狗', ganZhi: '壬戌' });
 });
 
-test('hehun lists 命卦 and asks about summer time when a birth needs it', () => {
+test('hehun lists 命卦 and says whose summer time to ask about', () => {
   assert.deepEqual(mingGuaOf(1990, 'man'), { number: 1, name: '坎', group: '东四命', yuan: '下元', year: 1990 });
   const man = { year: 1995, month: 3, day: 10, hour: 10, minute: 30 };
   const woman = { year: 1990, month: 5, day: 15, hour: 8, minute: 30, place: { name: '北京', longitude: 116.4, utcOffset: 8 } };
   const asked = hehunOf({ man, woman });
-  assert.deepEqual([asked.status, asked.question, asked.who], ['needs-answer', 'dst', 'woman']);
+  assert.deepEqual(asked.alternatives.map(a => [a.who, a.why, a.askUser]), [['woman', ['no-summer-time'], 'dst']]);
   const result = hehunOf({ man: { ...man, xiYong: ['金'] }, woman: { ...woman, dst: 'yes' } });
   assert.equal(result.match.status, 'ok');
   assert.equal(result.match.mingGua.man.name, '坤');

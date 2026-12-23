@@ -1,5 +1,6 @@
-import { calculateChart, GAN, GAN_WUXING, type Gan, type ProfessionalPillarData, type WuXing } from '@taoly/bazi';
-import type { GuaNumber, HehunInput, HehunResult, HehunRule, MingGua, TenGods, TenGodSpot, WuXingCount } from './types';
+import { baziCases, calculateChart, GAN, GAN_WUXING, type Gan, type ProfessionalPillarData, type WuXing } from '@taoly/bazi';
+import type { ClockFailure } from '@taoly/calendar';
+import type { GuaNumber, HehunInput, HehunPerson, HehunReading, HehunResult, HehunRule, HehunSide, MingGua, TenGods, TenGodSpot, WuXingCount } from './types';
 export type * from './types';
 
 /**
@@ -95,8 +96,8 @@ const supportIn = (xiYong: WuXing[], other: WuXingCount) =>
  */
 export function hehun(input: HehunInput): HehunResult {
   const sides = (['man', 'woman'] as const).map(who => {
-    const { birth, xiYong } = input[who];
-    return { who, xiYong, chart: calculateChart({ ...birth, gender: who === 'man' ? 'Male' : 'Female' }, { referenceYear: input.referenceYear }) };
+    const { birth, dayStartsAt, xiYong } = input[who];
+    return { who, xiYong, chart: calculateChart({ ...birth, gender: who === 'man' ? 'Male' : 'Female' }, { referenceYear: input.referenceYear, dayStartsAt }) };
   });
   for (const { who, chart } of sides) {
     if (chart.status === 'missing') return { status: 'missing', who, missing: chart.missing };
@@ -137,5 +138,24 @@ export function hehun(input: HehunInput): HehunResult {
       ...(womanXi && { forWoman: { xiYong: womanXi, inMan: supportIn(womanXi, manWuXing) } }),
     },
     rules: [RULES['ming-gua'], RULES['year-by-lichun'], RULES['fu-zi-xing'], RULES['wu-xing-hu-bu']],
+  };
+}
+
+/** 从两人出生证上的钟表时间直接合婚：写明排盘规则，任何一方有两种排法时，另附换掉那一方之后的结果。 */
+export function readHehun(input: { man: HehunSide; woman: HehunSide; referenceYear: number }): (ClockFailure & { who: 'man' | 'woman' }) | HehunReading {
+  const { xiYong: manXi, ...manClock } = input.man;
+  const { xiYong: womanXi, ...womanClock } = input.woman;
+  const man = baziCases(manClock);
+  if (man.status !== 'ok') return { ...man, who: 'man' };
+  const woman = baziCases(womanClock);
+  if (woman.status !== 'ok') return { ...woman, who: 'woman' };
+  const people: { man: HehunPerson; woman: HehunPerson } = { man: { birth: man.birth, xiYong: manXi }, woman: { birth: woman.birth, xiYong: womanXi } };
+  const match = (changed: Partial<typeof people> = {}) => hehun({ ...people, ...changed, referenceYear: input.referenceYear });
+  return {
+    time: { man: man.time, woman: woman.time },
+    match: match(),
+    rules: { man: man.rules, woman: woman.rules },
+    alternatives: (['man', 'woman'] as const).flatMap(who => ({ man, woman })[who].alternatives.map(({ birth, dayStartsAt, ...why }) =>
+      ({ ...why, who, match: match({ [who]: { ...people[who], birth, dayStartsAt } }) }))),
   };
 }

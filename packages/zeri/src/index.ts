@@ -1,4 +1,5 @@
 import { Solar } from 'lunar-typescript';
+import { nearTerm } from '@taoly/calendar';
 import type { PersonYear, SolarDate, ZeriDay, ZeriIssue, ZeriPerson, ZeriQuery, ZeriResult, ZeriRule } from './types';
 export type * from './types';
 
@@ -38,7 +39,7 @@ export const RULES: Readonly<Record<ZeriRule['rule'], ZeriRule>> = {
   },
   'birth-year-by-lichun': {
     rule: 'birth-year-by-lichun',
-    says: '生年按立春换年，用传入的钟表时间判断在立春前还是后。分不清前后（立春当天没给时辰，或立春那个钟点没给分钟），前后两个地支都避开。',
+    says: '生年按立春换年，用传入的钟表时间判断在立春前还是后。分不清前后（立春当天没给时辰、立春那个钟点没给分钟，或者正好生在立春那一分钟），前后两个地支都避开。',
     source: '干支纪年以立春为岁首。',
   },
   'day-starts-at-midnight': {
@@ -83,14 +84,22 @@ export function zeriDay(date: SolarDate): ZeriDay | null {
   return solar && dayOfSolar(solar);
 }
 
-const yearZhiAt = (p: ZeriPerson, hour: number, minute: number) =>
-  Solar.fromYmdHms(p.year, p.month, p.day, hour, minute, 0).getLunar().getYearZhiExact();
+const yearZhiAt = (p: ZeriPerson, hour: number, minute: number, second: number) =>
+  Solar.fromYmdHms(p.year, p.month, p.day, hour, minute, second).getLunar().getYearZhiExact();
 
 function personYear(person: ZeriPerson): PersonYear {
-  const [from, to] = person.hour === undefined ? [[0, 0], [23, 59]]
-    : person.minute === undefined ? [[person.hour, 0], [person.hour, 59]]
-    : [[person.hour, person.minute], [person.hour, person.minute]];
-  const zhi = [...new Set([yearZhiAt(person, from[0], from[1]), yearZhiAt(person, to[0], to[1])])];
+  const [from, to] = person.hour === undefined ? [[0, 0, 0], [23, 59, 59]]
+    : person.minute === undefined ? [[person.hour, 0, 0], [person.hour, 59, 59]]
+    : [[person.hour, person.minute, 0], [person.hour, person.minute, 0]];
+  const zhi = [...new Set([yearZhiAt(person, from[0], from[1], from[2]), yearZhiAt(person, to[0], to[1], to[2])])];
+  if (person.hour !== undefined && person.minute !== undefined) {
+    const near = nearTerm({ year: person.year, month: person.month, day: person.day, hour: person.hour, minute: person.minute, second: 0 });
+    if (near?.name === '立春') {
+      const { otherSide: t } = near;
+      const other = Solar.fromYmdHms(t.year, t.month, t.day, t.hour, t.minute, t.second).getLunar().getYearZhiExact();
+      if (near.born === 'before') zhi.push(other); else zhi.unshift(other);
+    }
+  }
   return { zhi, shengXiao: zhi.map(z => SHENG_XIAO[ZHI.indexOf(z as typeof ZHI[number])]), aroundLiChun: zhi.length > 1 };
 }
 

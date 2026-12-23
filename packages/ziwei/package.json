@@ -1,6 +1,6 @@
 {
   "name": "@taoly/ziwei",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "紫微斗数排盘：命宫、身宫、五行局、十二宫、主星辅星杂曜（庙旺、生年四化）、四套十二神、大限、流年、小限、流月。",
   "license": "MIT",
   "repository": {
@@ -25,7 +25,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@taoly/calendar": "0.2.0",
+    "@taoly/calendar": "0.3.0",
     "iztro": "2.6.5",
     "lunar-typescript": "1.8.6"
   },

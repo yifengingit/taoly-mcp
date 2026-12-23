@@ -1,6 +1,6 @@
 {
   "name": "@taoly/bazi",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "八字排盘：四柱、胎元、命宫、大运、十神、藏干、纳音、十二长生、空亡、神煞，以及干支合冲刑害破。",
   "license": "MIT",
   "repository": {
@@ -26,7 +26,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@taoly/calendar": "0.2.0",
+    "@taoly/calendar": "0.3.0",
     "lunar-typescript": "1.8.6"
   },
   "publishConfig": {

@@ -1,8 +1,8 @@
-import type { BirthField, BirthInput, InputIssue } from '@taoly/calendar';
-import type { WuXing } from '@taoly/bazi';
+import type { Alternative, BirthField, BirthInput, ClockBirth, ClockReading, InputIssue, Rule, TimeRule } from '@taoly/calendar';
+import type { BaziRule, WuXing } from '@taoly/bazi';
 
-/** 一方的出生时间，和 calculateChart 收的一样（性别由男方、女方决定，不用传）；喜用五行可选，由调用方判断后给出。 */
-export interface HehunPerson { birth: Omit<BirthInput, 'gender'>; xiYong?: WuXing[] }
+/** 一方的出生时间，和 calculateChart 收的一样（性别由男方、女方决定，不用传）；喜用五行可选，由调用方判断后给出。dayStartsAt 同 calculateChart。 */
+export interface HehunPerson { birth: Omit<BirthInput, 'gender'>; dayStartsAt?: 'midnight' | 'zi-hour'; xiYong?: WuXing[] }
 
 export interface HehunInput { man: HehunPerson; woman: HehunPerson; referenceYear: number }
 
@@ -60,3 +60,14 @@ export type HehunResult =
     };
     rules: HehunRule[];
   };
+
+/** 一方出生证上的钟表时间。 */
+export interface HehunSide extends ClockBirth { xiYong?: WuXing[] }
+export interface HehunReading {
+  time: { man: ClockReading['time']; woman: ClockReading['time'] };
+  match: HehunResult;
+  /** 两人各自排盘用的规则；合婚自己的规则在 match.rules 里。 */
+  rules: { man: Rule<TimeRule | BaziRule>[]; woman: Rule<TimeRule | BaziRule>[] };
+  /** who 换一种排法、另一方不变时的结果。 */
+  alternatives: (Alternative & { who: 'man' | 'woman'; match: HehunResult })[];
+}

@@ -27,6 +27,8 @@
  * until 1904). chartTimeOf reads every marked birth as UTC+8; check keepsStandardOffset first.
  */
 
+import { componentsAt, utcMs } from './instant';
+
 /** The standard UTC offset, in hours, each marked region's places must carry. */
 export const REGION_UTC_OFFSET = { JP: 9, TW: 8, HK: 8, MO: 8 } as const;
 export type PlaceRegion = keyof typeof REGION_UTC_OFFSET;
@@ -126,7 +128,8 @@ const zoneClocks = Object.fromEntries(Object.entries(SUMMER_RULES).map(([region,
   timeZone: zone, hourCycle: 'h23',
   year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
 })])) as Record<SummerRegion, Intl.DateTimeFormat>;
-const wallMs = (c: Pick<ClockBirth, 'year' | 'month' | 'day' | 'hour' | 'minute'>) => Date.UTC(c.year, c.month - 1, c.day, c.hour, c.minute);
+const wallMs = (c: Pick<ClockBirth, 'year' | 'month' | 'day' | 'hour' | 'minute'>) =>
+  utcMs({ year: c.year, month: c.month, day: c.day, hour: c.hour, minute: c.minute });
 function shows(region: SummerRegion, utcMs: number, wall: number): boolean {
   const parts = Object.fromEntries(zoneClocks[region].formatToParts(new Date(utcMs)).map(p => [p.type, Number(p.value)]));
   return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) === wall;
@@ -156,7 +159,7 @@ export function keepsStandardOffset(clock: ClockBirth): boolean {
 }
 
 /** Not knowing the country, unmarked UTC+8 stands for the mainland. */
-const summerRegionOf = (place: ClockPlace | undefined): SummerRegion | undefined =>
+export const summerRegionOf = (place: ClockPlace | undefined): SummerRegion | undefined =>
   place?.region ?? (place === undefined || place.utcOffset === 8 ? 'CN' : undefined);
 
 function utcOffsetOf(clock: ClockBirth): Exclude<ChartTimeResult, { status: 'ok' }> | {
@@ -176,13 +179,7 @@ function utcOffsetOf(clock: ClockBirth): Exclude<ChartTimeResult, { status: 'ok'
   return { minutes: state === 'repeated' && clock.fold === 'second' ? standard : summer, summerTime: 'yes' };
 }
 
-function chartTimeAt(ms: number): ChartTime {
-  const d = new Date(Math.floor(ms / 1000) * 1000);
-  return {
-    year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(),
-    hour: d.getUTCHours(), minute: d.getUTCMinutes(), second: d.getUTCSeconds(),
-  };
-}
+const chartTimeAt = (ms: number): ChartTime => componentsAt(Math.floor(ms / 1000) * 1000);
 
 function momentAt(clock: ClockBirth, offsetMinutes: number): ChartMoment {
   const utc = wallMs(clock) - offsetMinutes * MINUTE;

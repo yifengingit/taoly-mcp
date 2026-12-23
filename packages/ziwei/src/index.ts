@@ -1,10 +1,12 @@
 import { Solar } from 'lunar-typescript';
-import { parseBirth, type BirthInput } from '@taoly/calendar';
+import { parseBirth, readClock, type Alternative, type BirthGender, type BirthInput, type ClockBirth, type ClockFailure, type ClockReading, type Rule, type TimedBirth, type TimeRule } from '@taoly/calendar';
 import { place } from './engine';
 import { toMoment } from './moment';
+import { ZIWEI_RULES, type ZiweiRule } from './rules';
 import type { SolarDay, ZiweiBasis, ZiweiNotice, ZiweiOptions, ZiweiResult } from './types';
 export type * from './types';
 export { BRANCHES, MAJOR_STARS, PALACE_NAMES } from './types';
+export { ZIWEI_RULES, type ZiweiRule } from './rules';
 
 /** 农历换算只在这个范围里和香港天文台逐日核对过。 */
 const FIRST_YEAR = 1900;
@@ -59,4 +61,25 @@ export function ziweiChart(birth: BirthInput, options: ZiweiOptions = {}): Ziwei
   return asked === undefined
     ? { status: 'complete', chart }
     : { status: 'complete', chart, horoscope: horoscope(asked, horoscopeYears) };
+}
+
+export interface ZiweiReading {
+  time: ClockReading['time'];
+  chart: ZiweiResult;
+  rules: Rule<TimeRule | ZiweiRule>[];
+  /** 不扣夏令时的那张盘；没有别的排法时是空的。 */
+  alternatives: (Alternative & { chart: ZiweiResult })[];
+}
+
+/** 从出生证上的钟表时间直接排紫微：结果写明用了哪些规则和出处，分不清用没用夏令时的两张盘都给。 */
+export function readZiwei({ gender, ...clock }: ClockBirth & { gender: BirthGender }, options: ZiweiOptions = {}): ClockFailure | ZiweiReading {
+  const reading = readClock(clock);
+  if (reading.status !== 'ok') return reading;
+  const chartOf = (birth: TimedBirth) => ziweiChart({ gender, ...birth }, options);
+  return {
+    time: reading.time,
+    chart: chartOf(reading.birth),
+    rules: [...reading.rules, ...Object.values(ZIWEI_RULES)],
+    alternatives: reading.alternatives.map(({ birth, ...why }) => ({ ...why, chart: chartOf(birth) })),
+  };
 }

@@ -43,18 +43,31 @@ claude mcp add taoly -- npx -y @taoly/mcp
 
 - `place`：出生地的经度和时区。给了就按真太阳时排，并检查当年当地有没有夏令时。
 - 不给 `hour` 和 `minute`：时辰不详，只排年、月、日三柱。
-- `dst` / `fold`：回答工具反问的夏令时问题。
+- `dst`：当时钟表有没有因夏令时拨快，知道就写。`fold`：夏令时结束那天重复的一小时，是第一次还是第二次。
 - `referenceYear`：读哪一年的流年，默认今年。
 
-输出是 JSON。出生时间正好落在夏令时里时，工具不会猜，而是返回 `needs-answer`，请助手先问用户「当时钟表拨快了没有」。
+输出是 JSON，除了命盘还有两栏：
+
+- `rules`：这次用了哪些规则，每条有白话说明和出处。
+- `alternatives`：同一个出生时间的其他排法，各附整张盘，`why` 列出原因。几个原因同时有时，每种组合都给一张：
+
+| `why` 里的原因 | 什么时候有 | 主盘怎么排 | 另一张怎么排 |
+|---|---|---|---|
+| `no-summer-time` | 当时法定实行夏令时，不确定钟表有没有拨快 | 扣 1 小时 | 不扣 |
+| `day-from-zi-hour` | 23 点以后出生（按排盘用的时间） | 日柱算当天 | 日柱算第二天 |
+| `other-side-of-term` | 出生那一分钟离交节太近，分不清前后 | 按节气表 | 换到交节的另一边 |
+
+没说明夏令时的，`alternatives` 里会带 `askUser: "dst"`，请助手去问用户。只有两种情况没有结果、先反问（`needs-answer`）：夏令时开始那天被跳过的一小时，和说了用夏令时、但没说是结束那天重复一小时里的第几次。
+
+「太近」是指：出生的那一分钟，前后各留 10 秒，里面有交节的时刻。节气表和 JPL Horizons 比过（1900–2100 年每 5 年取一整年，共 984 个节气）：到 2050 年最多差 6.5 秒；2055 年以后逐渐变大，2100 年差 119 秒，所以 2050 年以后前后各留 120 秒。
 
 ### `ziwei_chart` 工具
 
-输入和 `bazi_chart` 一样（时辰必填）。可选 `luckYear`：给了就附上那一年的流年、小限和十二个流月。23 点以后出生，紫微按第二天排，结果的 `notices` 会写明。
+输入和 `bazi_chart` 一样（时辰必填），也带 `rules`；`alternatives` 只有夏令时一种。可选 `luckYear`：给了就附上那一年的流年、小限和十二个流月。23 点以后出生，紫微按第二天排，结果的 `notices` 会写明。
 
 ### `bazi_hehun` 工具
 
-输入男方 `man`、女方 `woman` 两个出生时间，格式和 `bazi_chart` 一样（时辰必填）。输出三样事实，每样带书名和篇名：
+输入男方 `man`、女方 `woman` 两个出生时间，格式和 `bazi_chart` 一样（时辰必填）。任何一方有别的排法时，`alternatives` 会附上换掉那一方之后的结果，`who` 写明是谁。输出三样事实，每样带书名和篇名：
 
 - 命卦：两人各是哪一卦、东四命还是西四命、是否同组。出自《阳宅十书》〈论福元〉；书里讲的是夫妻同住怎么安排，没说不同组不能成婚。
 - 十神：两人四柱里比劫、食伤、财星、官杀的位置。《神峰通考》〈男女合婚说〉讲男命比劫重配女命食伤重，看女命夫星、子星；「重」没有数量标准，所以只列位置。
@@ -68,41 +81,40 @@ claude mcp add taoly -- npx -y @taoly/mcp
 
 - 宜忌来自 lunar-typescript 的宜忌表。作者说明它整理自 2345 万年历，不是按《协纪辨方书》推算，结果里照实标注。
 - 只看生年、不看八字用神：《协纪辨方书》卷三十三〈论相主〉说「從來皆論生年不論生日」。
-- 生年按立春换年。出生在立春当天又没给时辰的，前后两个生年都避开。
+- 生年按立春换年。出生在立春当天又没给时辰的，或者正好生在立春那一分钟的，前后两个生年都避开。
 
 ## 在代码里用
 
 ```bash
-npm install @taoly/calendar @taoly/bazi
+npm install @taoly/bazi
 ```
 
 ```ts
-import { chartTimeOf } from '@taoly/calendar';
-import { calculateChart } from '@taoly/bazi';
+import { readBazi } from '@taoly/bazi';
 
-const time = chartTimeOf({
-  year: 1995, month: 3, day: 10, hour: 10, minute: 30,
+const reading = readBazi({
+  gender: 'Female', year: 1995, month: 3, day: 10, hour: 10, minute: 30,
   place: { name: '乌鲁木齐', longitude: 87.6, utcOffset: 8 },
-});
-if (time.status === 'ok') {
-  const t = time.chartTime; // 真太阳时 08:09
-  const chart = calculateChart(
-    { gender: 'Female', year: t.year, month: t.month, day: t.day,
-      time: { hour: t.hour, minute: t.minute, second: t.second }, termTime: time.termTime },
-    { referenceYear: 2026 },
-  );
-  // chart.chart.professional.pillars → 乙亥 己卯 庚子 庚辰 …
+}, { referenceYear: 2026 });
+
+if ('chart' in reading && reading.chart.status === 'complete') {
+  reading.time;         // 真太阳时 08:09
+  reading.chart.chart.professional.pillars; // 乙亥 己卯 庚子 庚辰 …
+  reading.rules;        // 用了哪些规则，各有出处
+  reading.alternatives; // 这个时间没有别的排法，是空的
 }
 ```
 
-`termTime` 是同一时刻的北京时间。年柱、月柱、大运按节气交接，节气表按北京时间记，所以这几样用它来读；日柱和时柱跟着出生地的太阳走，用 `chartTime`。
+`readZiwei`（`@taoly/ziwei`）和 `readHehun`（`@taoly/hehun`）用法相同。已经自己换算好时间的，直接用 `calculateChart`、`ziweiChart`、`hehun`，它们只排盘，不带 `rules` 和 `alternatives`（`hehun` 有自己的 `rules`）。
+
+`time.termTime` 是同一时刻的北京时间。年柱、月柱、大运按节气交接，节气表按北京时间记，所以这几样用它来读；日柱和时柱跟着出生地的太阳走，用 `time.chartTime`。
 
 ## 口径
 
 - 子时：八字晚子时（23:00 以后）日柱不换日；紫微按第二天排。
 - 换年：八字、合婚的命卦、择日的生年按立春；紫微按正月初一。
 - 干支关系的取法，出处写在 `packages/bazi/src/relations-data.ts` 开头的注释里。
-- 合婚、择日每个结果都带 `rules`：用了哪条规则、出自哪本书。
+- 每个工具的结果都带 `rules`：用了哪条规则、出自哪里。
 
 ## 开发
 

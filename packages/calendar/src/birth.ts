@@ -1,3 +1,4 @@
+import { utcMs } from './instant';
 import type { BirthFailure, BirthField, BirthGender, BirthInput, InputIssue, TermTime } from './types';
 
 /** Validated civil birth components. `clock` is absent when the hour is unknown, and `termTime` with it. */
@@ -27,8 +28,6 @@ function isTermTime(value: unknown): value is TermTime {
  * clock's UTC offset and summer time cancel out. A whole hour of margin each side.
  */
 const TERM_TIME_LEAD_HOURS = [-5, 21] as const;
-const msOf = (t: { year: number; month: number; day: number; hour: number; minute?: number; second?: number }) =>
-  Date.UTC(t.year, t.month - 1, t.day, t.hour, t.minute ?? 0, t.second ?? 0);
 
 /**
  * The single validation path for birth input: every chart calculation starts here, so no two of
@@ -77,7 +76,7 @@ export function parseBirth(birth: BirthInput, context?: { referenceYear: number;
   }
   if (termTime !== undefined && !isTermTime(termTime)) errors.push({ field: 'termTime', reason: 'Expected a real Beijing clock reading' });
   else if (termTime !== undefined && !errors.length && time?.hour !== undefined) {
-    const lead = (msOf(termTime) - msOf({ year: year!, month: month!, day: day!, ...time, hour: time.hour })) / 3_600_000;
+    const lead = (utcMs(termTime) - utcMs({ year: year!, month: month!, day: day!, ...time, hour: time.hour })) / 3_600_000;
     if (lead < TERM_TIME_LEAD_HOURS[0] || lead > TERM_TIME_LEAD_HOURS[1]) errors.push({ field: 'termTime', reason: 'Not the birth instant on the Beijing clock' });
   }
   if (errors.length) return { status: 'invalid', errors };

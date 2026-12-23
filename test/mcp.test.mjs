@@ -36,6 +36,27 @@ test('bazi_chart returns the chart as JSON over stdio', async () => {
   assert.deepEqual(chart.chart.professional.pillars.slice(0, 4).map(p => p.ganZhi), ['乙亥', '己卯', '庚子', '辛巳']);
 });
 
+test('every tool names its rules, and an unclear birth time comes back with each chart', async () => {
+  const birth = { year: 1995, month: 3, day: 10, hour: 23, minute: 30 };
+  const bazi = await call('bazi_chart', { gender: 'Male', ...birth });
+  assert.ok(bazi.rules.some(r => r.rule === 'day-from-midnight' && r.source.includes('命理探原')));
+  assert.deepEqual(bazi.alternatives.map(a => a.why), [['day-from-zi-hour']]);
+  assert.deepEqual([bazi, bazi.alternatives[0]].map(r => r.chart.chart.professional.pillars[2].ganZhi), ['庚子', '辛丑']);
+  const term = await call('bazi_chart', { gender: 'Male', year: 1995, month: 3, day: 6, hour: 9, minute: 16 });
+  assert.deepEqual(term.alternatives.map(a => a.why), [['other-side-of-term']]);
+  const ziwei = await call('ziwei_chart', { gender: 'Male', ...birth });
+  assert.ok(ziwei.rules.some(r => r.rule === 'day-from-zi-hour'));
+  const match = await call('bazi_hehun', { man: birth, woman: birth });
+  assert.deepEqual(match.alternatives.map(a => a.who), ['man', 'woman']);
+  assert.ok(match.rules.man.length > 0 && match.match.rules.length > 0);
+  const days = await call('zeri_days', { from: { year: 2026, month: 12, day: 1 }, to: { year: 2026, month: 12, day: 2 }, event: '嫁娶' });
+  assert.ok(days.rules.length > 0);
+});
+
+test('bazi_chart refuses a date that does not exist', async () => {
+  assert.equal((await call('bazi_chart', { gender: 'Male', year: 1995, month: 2, day: 30, hour: 10, minute: 30 })).status, 'invalid');
+});
+
 test('bazi_chart refuses an hour without a minute', async () => {
   const result = await client.callTool({ name: 'bazi_chart', arguments: { gender: 'Male', year: 1995, month: 3, day: 10, hour: 10 } });
   assert.equal(result.isError, true);

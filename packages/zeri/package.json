@@ -1,6 +1,6 @@
 {
   "name": "@taoly/zeri",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "择日与黄历：每天的宜忌、建除、值神、冲煞；按事项在一段日期里挑日子，避开冲当事人生年的日子，每条规则带出处。",
   "license": "MIT",
   "repository": {
@@ -25,6 +25,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@taoly/calendar": "0.3.0",
     "lunar-typescript": "1.8.6"
   },
   "publishConfig": {

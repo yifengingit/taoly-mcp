@@ -1,6 +1,6 @@
 {
   "name": "@taoly/hehun",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "八字合婚：命卦（东西四命）、神峰法的夫星子星与比劫食伤、五行互补，只列事实和古籍出处，不打分。",
   "license": "MIT",
   "repository": {
@@ -25,8 +25,8 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@taoly/bazi": "0.2.0",
-    "@taoly/calendar": "0.2.0"
+    "@taoly/bazi": "0.3.0",
+    "@taoly/calendar": "0.3.0"
   },
   "publishConfig": {
     "access": "public",
